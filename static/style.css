@@ -1,0 +1,215 @@
+/* 전체 레이아웃 */
+.layout {
+  display: flex;
+  height: 100vh;
+  background: #f7f7f8;
+  color: #1e1e1e;
+  font-family: 'Noto Sans KR', sans-serif;
+}
+
+/* ===================== */
+/*    좌측 사이드바     */
+/* ===================== */
+
+h3{
+  margin-bottom: 3px;
+}
+
+.sidebar {
+  width: 260px;
+  background: #ffffff;
+  border-right: 1px solid #e0e0e0;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.sidebar h2 {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.label {
+  font-size: 13px;
+  color: #444;
+  margin-bottom: 0.1px;
+}
+
+.input {
+  width: 100%;
+  padding: 8px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  background: white;
+}
+
+.side-btn {
+  padding: 10px;
+  background: #f5f5f5;
+  border-radius: 8px;
+  cursor: pointer;
+  text-align: center;
+  font-weight: 500;
+  border: 1px solid #ddd;
+}
+
+.side-btn:hover {
+  background: #e8e8e8;
+}
+
+/* 내 채팅 */
+.log-list {
+  margin-top: 10px;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.log-item {
+  padding: 10px;
+  border-radius: 8px;
+  background: #fafafa;
+  border: 1px solid #eee;
+  margin-bottom: 8px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.log-item:hover {
+  background: #eaeaea;
+}
+
+/* ===================== */
+/*       채팅 영역       */
+/* ===================== */
+
+.chat-area {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.chat-box {
+  width: 100%;
+  max-width: 900px;
+  padding: 24px;
+  overflow-y: auto;
+  flex: 1;
+}
+
+/* 말풍선 */
+.bubble {
+  display: inline-block; 
+  width: fit-content; 
+  padding: 14px 18px;
+  border-radius: 16px;
+  margin: 12px 0;
+  max-width: 75%;
+  white-space: pre-wrap;
+  word-break: break-word;
+  line-height: 1.65;
+  font-size: 15px;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.06);
+  font-family: 'Noto Sans KR', sans-serif;
+}
+
+/* 사용자 메시지 */
+.bubble.user {
+  background: #d8e9ff;
+  color: #000;
+  margin-left: auto;
+  border-radius: 16px 16px 4px 16px;
+}
+
+/* AI 메시지 */
+.bubble.assistant {
+  background: #fff;
+  border: 1px solid #e5e5e5;
+  margin-right: auto;
+  border-radius: 16px 16px 16px 4px;
+}
+
+/* 입력 영역 */
+.input-bar {
+  width: 100%;
+  max-width: 900px;
+  padding: 20px;
+  border-top: 1px solid #ddd;
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+textarea {
+  width: 100%;
+  min-height: 30px;
+  max-height: 180px; 
+  padding: 12px;
+  border-radius: 12px;  
+  border: 1px solid #ccc;
+  resize: none; 
+  overflow-y: auto; 
+  font-size: 15px;
+  font-family: 'Noto Sans KR', sans-serif;
+}
+
+.btn-row {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.send {
+  padding: 10px 20px;
+  background: #3a73ff;
+  color: white;
+  border-radius: 10px;
+  font-size: 15px;
+  cursor: pointer;
+  border: none;
+}
+
+.send:hover {
+  background: #2a63f0;
+}
+
+/* 로딩 스피너 */
+.spinner {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: s .8s linear infinite;
+}
+
+/* 초기 화면 중앙 배치 */
+.welcome {
+  width: 100%;
+  height: 70%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  color: #444;
+}
+
+.welcome h1 {
+  font-size: 32px;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+
+.welcome p {
+  font-size: 18px;
+  color: #777;
+}
+
+
+@keyframes s {
+  to { transform: rotate(360deg) }
+}

@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <title>Ollama Chat</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <link rel="stylesheet" href="/static/style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<div class="layout">
+  <!-- 왼쪽 사이드바 -->
+  <aside class="sidebar">
+    <h3>OllamaChat</h2>
+    <label class="label">Model</label>
+    <input id="model" class="input" value="gemma3:4b">
+    <button id="clear" class="side-btn">새 채팅</button>
+    <h3>내 채팅</h3>
+    <div id="log-list" class="log-list"></div>
+  </aside>
+
+  <!-- 오른쪽 채팅 영역 -->
+  <main class="chat-area">
+    <div class="chat-box" id="chatBox">
+
+      <!-- 초기 환영 화면 -->
+      <div id="welcomeScreen" class="welcome">
+        <h1>안녕하세요</h1>
+        <p>무엇이든 입력해보세요!</p>
+      </div>
+      <!-- 실제 메시지 영역 -->
+      <div id="messagesContainer"></div>
+    </div>
+
+    <!-- 입력창 -->
+    <div class="input-bar">
+      <textarea id="prompt" placeholder="올라마에게 물어보기"></textarea>
+
+      <div class="btn-row">
+        <button id="send" class="send">Send</button>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+
+  const chatDiv = $("messagesContainer");
+  const welcomeScreen = $("welcomeScreen");
+  const modelInput = $("model");
+  const promptTA = $("prompt");
+  const sendBtn = $("send");
+  const clearBtn = $("clear");
+  const logList = $("log-list");
+
+  let chatRooms = {};
+  let currentRoom = null;
+  let chatCounter = 0;
+
+  // ---- 사이드바에 채팅 추가 ----
+  function addChatToSidebar(roomId) {
+    const div = document.createElement("div");
+    div.className = "log-item";
+    div.id = "sidebar-" + roomId;
+    div.textContent = "💬 " + roomId;
+    div.onclick = () => openChatRoom(roomId);
+    logList.appendChild(div);
+  }
+
+  // ---- 특정 채팅방 열기 ----
+  function openChatRoom(roomId) {
+    currentRoom = roomId;
+    renderChat();
+  }
+
+  // ---- 채팅 내역 UI 반영 ----
+  function renderChat() {
+    chatDiv.innerHTML = "";
+
+    if (!chatRooms[currentRoom]) return;
+
+    chatRooms[currentRoom].messages.forEach((msg) => {
+      addBubble(msg.role, msg.content);
+    });
+  }
+
+  // ---- 말풍선 렌더링 ----
+  function addBubble(role, text) {
+    const div = document.createElement("div");
+    div.className = `bubble ${role}`;
+    div.textContent = text;
+    chatDiv.appendChild(div);
+    chatDiv.scrollTop = chatDiv.scrollHeight;
+  }
+
+  // ---- 메시지 전송 ----
+  async function sendMessage() {
+    const content = promptTA.value.trim();
+    if (!content) return;
+    promptTA.value = "";
+
+    if (welcomeScreen) welcomeScreen.style.display = "none";
+
+    if (!currentRoom) {
+      chatCounter++;
+      const newRoomId = "chat" + chatCounter;
+
+      chatRooms[newRoomId] = { id: newRoomId, messages: [] };
+      currentRoom = newRoomId;
+
+      addChatToSidebar(newRoomId);
+    }
+
+    let room = chatRooms[currentRoom];
+
+    // 사용자 메시지 저장 & 표시
+    room.messages.push({ role: "user", content });
+    addBubble("user", content);
+
+    addBubble("assistant", "");
+    let responseBubble = chatDiv.lastChild;
+
+    try {
+      const resp = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model: modelInput.value,
+          messages: room.messages
+        })
+      });
+
+      const reader = resp.body.getReader();
+      const decoder = new TextDecoder();
+      let accum = "";
+
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+
+        const chunk = decoder.decode(value, { stream: true });
+
+        for (const line of chunk.split("\n")) {
+          const t = line.trim();
+          if (!t) continue;
+
+          try {
+            const obj = JSON.parse(t);
+            if (obj.message?.content) {
+              accum += obj.message.content;
+              responseBubble.textContent = accum;
+              chatDiv.scrollTop = chatDiv.scrollHeight;
+            }
+          } catch {}
+        }
+      }
+
+      room.messages.push({ role: "assistant", content: accum });
+
+    } catch (e) {
+      console.error(e);
+    }
+  }
+
+  // ---- 버튼 / 이벤트 ----
+sendBtn.addEventListener("click", sendMessage);
+
+promptTA.addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && !e.shiftKey) {
+    e.preventDefault();
+    sendMessage();
+  }
+});
+
+clearBtn.addEventListener("click", () => {
+  promptTA.value = "";
+  currentRoom = null;
+  chatDiv.innerHTML = "";
+  welcomeScreen.style.display = "flex"; 
+});
+
+// ---- textarea 자동 높이 조절 ----
+promptTA.addEventListener("input", () => {
+  promptTA.style.height = "auto";  // 높이 초기화
+  promptTA.style.height = Math.min(promptTA.scrollHeight, 180) + "px"; // 자동 증가 + 최대 180px
+});
+</script>
+
+</body>
+</html>
